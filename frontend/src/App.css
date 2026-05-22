@@ -1,289 +1,712 @@
-* {
+/* ================================================================
+   App.css — Product Tracker
+   Covers every className used in App.js:
+     Layout    : app-root, app-header, header-right, panel
+     Auth page : auth-root, auth-card, auth-header, auth-tabs,
+                 auth-input, auth-btn, auth-error
+     Table     : products-table, search-input, sort-icon
+     Badges    : qty-badge, role-badge, user-badge
+     Feedback  : toast (success / error / info), overlay, modal
+   ================================================================ */
+
+
+/* ----------------------------------------------------------------
+   RESET + BASE
+   Removes browser default spacing so everything looks consistent
+   across Chrome, Firefox, Safari.
+---------------------------------------------------------------- */
+*, *::before, *::after {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
 }
 
 body {
-  background: #0f172a;
-  color: white;
-  font-family: Arial, sans-serif;
-}
-
-.app-root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  background: #f0f2f5;
+  color: #1a1a1a;
   min-height: 100vh;
-  padding: 30px;
 }
 
+button {
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 14px;
+  background: #1a1a1a;
+  color: #fff;
+  transition: opacity 0.15s, background 0.15s;
+}
+
+button:hover { opacity: 0.85; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+input {
+  font-family: inherit;
+  font-size: 13px;
+  border: 1px solid #dde1e7;
+  border-radius: 6px;
+  padding: 8px 11px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  background: #fff;
+  color: #1a1a1a;
+}
+
+input:focus {
+  border-color: #4a6cf7;
+  box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.12);
+}
+
+
+/* ================================================================
+   LAYOUT — main dashboard (shown when logged in)
+================================================================ */
+
+/* Outermost wrapper — full page column */
+.app-root {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ----------------------------------------------------------------
+   Header bar — title on left, buttons on right
+---------------------------------------------------------------- */
 .app-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 30px;
+  justify-content: space-between;
+  background: #fff;
+  padding: 14px 20px;
+  border-radius: 10px;
+  border: 1px solid #e4e7ec;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
 }
 
 .app-header h1 {
-  font-size: 32px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a1a;
+  letter-spacing: -0.3px;
 }
 
-.app-header button {
-  background: #2563eb;
-  color: white;
-  border: none;
-  padding: 10px 18px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: bold;
+/* Right side of header — user badge + buttons */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-.app-header button:hover {
-  background: #1d4ed8;
+/* "sravya@email.com  [admin]" text in header */
+.user-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: #555;
 }
 
+/* ----------------------------------------------------------------
+   Role badges  — role-admin (yellow) / role-user (blue)
+   Generated dynamically: className={`role-badge role-${user.role}`}
+---------------------------------------------------------------- */
+.role-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 20px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.role-admin {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.role-user {
+  background: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #93c5fd;
+}
+
+/* Logout button — lighter style to stand out from dark buttons */
+.logout-btn {
+  background: #fff;
+  color: #e53e3e;
+  border: 1px solid #fca5a5;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.logout-btn:hover {
+  background: #fff1f1;
+  opacity: 1;
+}
+
+/* ----------------------------------------------------------------
+   Add product form panel
+---------------------------------------------------------------- */
 .panel {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 12px;
-  margin-bottom: 25px;
+  background: #fff;
+  border: 1px solid #e4e7ec;
+  border-radius: 10px;
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
 }
 
+/* Inputs inside the panel grow to fill space */
 .panel input {
-  padding: 12px;
-  border: none;
-  border-radius: 8px;
-  outline: none;
-  background: #1e293b;
-  color: white;
+  flex: 1;
+  min-width: 140px;
 }
 
-.panel input::placeholder {
-  color: #94a3b8;
-}
-
+/* "Add Product" button inside panel */
 .panel button {
-  background: #10b981;
-  border: none;
-  color: white;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: bold;
+  background: #4a6cf7;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
-.panel button:hover {
-  background: #059669;
-}
+.panel button:hover { background: #3a5ce5; opacity: 1; }
 
+/* ----------------------------------------------------------------
+   Search input — full width bar above the table
+---------------------------------------------------------------- */
 .search-input {
   width: 100%;
-  padding: 14px;
-  margin-bottom: 20px;
-  border: none;
-  border-radius: 10px;
-  background: #1e293b;
-  color: white;
-  outline: none;
+  padding: 10px 14px;
+  font-size: 14px;
+  border-radius: 8px;
+  border: 1px solid #dde1e7;
+  background: #fff;
 }
 
+
+/* ================================================================
+   PRODUCTS TABLE
+================================================================ */
 .products-table {
   width: 100%;
   border-collapse: collapse;
-  overflow: hidden;
-  border-radius: 12px;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;              /* keeps rounded corners on table */
+  border: 1px solid #e4e7ec;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
 }
 
 .products-table thead {
-  background: #1e293b;
+  background: #f7f8fa;
+  border-bottom: 1px solid #e4e7ec;
 }
 
 .products-table th {
-  padding: 16px;
+  padding: 11px 14px;
   text-align: left;
-  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;             /* clickable for sort */
   user-select: none;
-  font-size: 14px;
-  letter-spacing: 1px;
+  white-space: nowrap;
 }
+
+.products-table th:hover { color: #1a1a1a; }
 
 .products-table td {
-  padding: 16px;
-  border-bottom: 1px solid #1e293b;
+  padding: 11px 14px;
+  border-bottom: 1px solid #f0f2f5;
+  color: #374151;
+  vertical-align: middle;
 }
 
-.products-table tbody tr {
-  background: #111827;
-  transition: 0.2s;
-}
+/* Remove border from last row */
+.products-table tbody tr:last-child td { border-bottom: none; }
 
-.products-table tbody tr:hover {
-  background: #1e293b;
-}
+/* Subtle row hover */
+.products-table tbody tr:hover { background: #fafbff; }
 
-.products-table button {
-  border: none;
-  padding: 8px 14px;
-  border-radius: 6px;
-  cursor: pointer;
-  color: white;
-  margin-right: 8px;
-  font-weight: bold;
-}
-
-.products-table button:first-child {
-  background: #2563eb;
-}
-
-.products-table button:first-child:hover {
-  background: #1d4ed8;
-}
-
-.products-table button:last-child {
-  background: #dc2626;
-}
-
-.products-table button:last-child:hover {
-  background: #b91c1c;
-}
-
-.inline-input {
+/* Inputs shown when a row is in edit mode */
+.products-table td input {
   width: 100%;
-  padding: 10px;
-  border: none;
-  border-radius: 6px;
-  background: #0f172a;
-  color: white;
+  min-width: 80px;
+  padding: 5px 8px;
+  font-size: 13px;
 }
 
+/* Edit / Save / Cancel / Delete buttons inside table cells */
+.products-table td button {
+  font-size: 12px;
+  padding: 5px 11px;
+  margin-right: 6px;
+  border-radius: 5px;
+}
+
+/* Last button in a cell (Cancel or Delete) gets a lighter style */
+.products-table td button:last-child {
+  background: #fff;
+  color: #e53e3e;
+  border: 1px solid #fca5a5;
+}
+
+.products-table td button:last-child:hover {
+  background: #fff1f1;
+  opacity: 1;
+}
+
+/* ----------------------------------------------------------------
+   Sort icons  ⇅ ↑ ↓
+---------------------------------------------------------------- */
+.sort-icon {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-left: 4px;
+}
+
+.sort-icon.active { color: #4a6cf7; }
+
+/* ----------------------------------------------------------------
+   Quantity badges — colour shows stock level
+   qty-high (green) / qty-mid (amber) / qty-low (red)
+   Generated by getQtyClass() in App.js
+---------------------------------------------------------------- */
 .qty-badge {
-  padding: 6px 12px;
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 10px;
   border-radius: 20px;
-  font-size: 14px;
-  font-weight: bold;
+  min-width: 36px;
+  text-align: center;
 }
 
+/* More than 10 in stock → green */
 .qty-high {
-  background: #065f46;
-  color: #6ee7b7;
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid #6ee7b7;
 }
 
+/* 1–10 in stock → amber warning */
 .qty-mid {
-  background: #78350f;
-  color: #fcd34d;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
 }
 
+/* Out of stock → red */
 .qty-low {
-  background: #7f1d1d;
-  color: #fca5a5;
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
 }
 
+/* Total inventory value line below the table */
+.app-root > h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  text-align: right;
+  padding-right: 4px;
+}
+
+
+/* ================================================================
+   AUTH PAGE  (shown when logged out)
+================================================================ */
+
+/* Full-page centered background */
+.auth-root {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f0f4ff 0%, #f7f8fa 100%);
+  padding: 20px;
+}
+
+/* White card in the centre */
+.auth-card {
+  background: #fff;
+  border: 1px solid #e4e7ec;
+  border-radius: 14px;
+  padding: 36px 32px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 4px 24px rgba(74, 108, 247, 0.08);
+}
+
+/* Title + subtitle above the form */
+.auth-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.auth-header h1 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 4px;
+  letter-spacing: -0.4px;
+}
+
+.auth-header p {
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+/* ----------------------------------------------------------------
+   Login / Register tab switcher
+---------------------------------------------------------------- */
+.auth-tabs {
+  display: flex;
+  background: #f0f2f5;
+  border-radius: 8px;
+  padding: 3px;
+  margin-bottom: 20px;
+  gap: 3px;
+}
+
+/* Both tabs are plain buttons inside the switcher */
+.auth-tabs button {
+  flex: 1;
+  background: transparent;
+  color: #6b7280;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 0;
+  border-radius: 6px;
+  transition: background 0.15s, color 0.15s;
+}
+
+/* Active tab gets a white pill */
+.auth-tabs button.active {
+  background: #fff;
+  color: #1a1a1a;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.10);
+}
+
+.auth-tabs button:hover:not(.active) {
+  color: #374151;
+  opacity: 1;
+}
+
+/* All inputs on the auth form */
+.auth-input {
+  width: 100%;
+  padding: 11px 13px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  border: 1px solid #dde1e7;
+  border-radius: 8px;
+  display: block;
+}
+
+.auth-input:focus {
+  border-color: #4a6cf7;
+  box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.12);
+}
+
+/* Error message shown on bad login/register */
+.auth-error {
+  background: #fff1f1;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
+  font-size: 13px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+/* Big submit button */
+.auth-btn {
+  width: 100%;
+  padding: 11px;
+  background: #4a6cf7;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 8px;
+  letter-spacing: 0.2px;
+  transition: background 0.15s;
+}
+
+.auth-btn:hover:not(:disabled) {
+  background: #3a5ce5;
+  opacity: 1;
+}
+
+
+/* ================================================================
+   TOAST NOTIFICATIONS
+   className={`toast ${toast.type}`}  → toast success / error / info
+================================================================ */
 .toast {
   position: fixed;
   top: 20px;
   right: 20px;
-  padding: 14px 22px;
-  border-radius: 10px;
-  font-weight: bold;
   z-index: 1000;
-  animation: slideIn 0.3s ease;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  animation: slideIn 0.2s ease;
+  max-width: 320px;
 }
 
 .toast.success {
-  background: #10b981;
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid #6ee7b7;
 }
 
 .toast.error {
-  background: #ef4444;
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
 }
 
 .toast.info {
-  background: #3b82f6;
+  background: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #93c5fd;
 }
 
 @keyframes slideIn {
-  from {
-    transform: translateX(120%);
-  }
-
-  to {
-    transform: translateX(0);
-  }
+  from { opacity: 0; transform: translateX(30px); }
+  to   { opacity: 1; transform: translateX(0); }
 }
 
+
+/* ================================================================
+   DELETE CONFIRMATION MODAL
+================================================================ */
+
+/* Dark semi-transparent background that covers the whole page */
 .overlay {
   position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.7);
-
+  inset: 0;                    /* top:0 right:0 bottom:0 left:0 */
+  background: rgba(0, 0, 0, 0.40);
   display: flex;
-  justify-content: center;
   align-items: center;
-
-  z-index: 100;
+  justify-content: center;
+  z-index: 500;
+  animation: fadeIn 0.15s ease;
 }
 
+/* White modal box in the centre */
 .modal {
-  background: #1e293b;
-  padding: 30px;
-  border-radius: 16px;
-  width: 350px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 28px 28px 22px;
+  width: 100%;
+  max-width: 340px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  animation: popIn 0.15s ease;
 }
 
 .modal h3 {
-  margin-bottom: 15px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 20px;
+  text-align: center;
 }
 
+/* Cancel and Delete buttons inside the modal */
 .modal-actions {
   display: flex;
-  justify-content: flex-end;
   gap: 10px;
-  margin-top: 20px;
 }
 
-.modal-actions button {
-  border: none;
-  padding: 10px 16px;
-  border-radius: 8px;
-  cursor: pointer;
-  color: white;
-  font-weight: bold;
-}
-
+/* Cancel button — light grey */
 .modal-actions button:first-child {
-  background: #475569;
+  flex: 1;
+  background: #f0f2f5;
+  color: #374151;
 }
 
-.modal-actions button:last-child {
-  background: #dc2626;
-}
-
-.sort-icon {
-  opacity: 0.5;
-  margin-left: 5px;
-}
-
-.sort-icon.active {
+.modal-actions button:first-child:hover {
+  background: #e4e7ec;
   opacity: 1;
-  color: #60a5fa;
 }
 
-h3 {
-  margin-top: 25px;
-  font-size: 22px;
-  color: #93c5fd;
+/* Delete button — red */
+.modal-actions button:last-child {
+  flex: 1;
+  background: #ef4444;
+  color: #fff;
 }
 
-@media (max-width: 900px) {
-  .panel {
-    grid-template-columns: 1fr;
-  }
+.modal-actions button:last-child:hover {
+  background: #dc2626;
+  opacity: 1;
+}
 
-  .products-table {
-    display: block;
-    overflow-x: auto;
-  }
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+
+/* ================================================================
+   RESPONSIVE — smaller screens (tablets / phones)
+================================================================ */
+@media (max-width: 700px) {
+  .app-root { padding: 12px 12px 40px; }
 
   .app-header {
     flex-direction: column;
-    gap: 20px;
     align-items: flex-start;
+    gap: 10px;
   }
+
+  .header-right { flex-wrap: wrap; }
+
+  /* Stack form inputs vertically on small screens */
+  .panel { flex-direction: column; }
+  .panel input { min-width: 100%; }
+  .panel button { width: 100%; }
+
+  /* Make table horizontally scrollable instead of wrapping */
+  .products-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .auth-card { padding: 28px 20px; }
+}
+
+
+/* ================================================================
+   ADMIN PANEL
+================================================================ */
+
+/* "Manage Users" button in the header */
+.admin-btn {
+  background: #7c3aed;
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.admin-btn:hover { background: #6d28d9; opacity: 1; }
+
+/* Admin panel container — sits between header and product form */
+.admin-panel {
+  background: #fff;
+  border: 1px solid #e4e7ec;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.admin-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 14px;
+}
+
+.admin-loading {
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+/* Users table inside admin panel */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.admin-table th {
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid #e4e7ec;
+}
+
+.admin-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #f0f2f5;
+  color: #374151;
+  vertical-align: middle;
+}
+
+.admin-table tbody tr:last-child td { border-bottom: none; }
+.admin-table tbody tr:hover { background: #fafbff; }
+
+/* "You" label for the logged-in admin's own row */
+.admin-self {
+  font-size: 12px;
+  color: #9ca3af;
+  font-style: italic;
+}
+
+/* Make Admin / Make User buttons */
+.role-btn {
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 5px;
+  font-weight: 500;
+}
+
+/* Make Admin → purple */
+.make-admin {
+  background: #ede9fe;
+  color: #6d28d9;
+  border: 1px solid #c4b5fd;
+}
+.make-admin:hover { background: #ddd6fe; opacity: 1; }
+
+/* Make User → grey */
+.make-user {
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+.make-user:hover { background: #e5e7eb; opacity: 1; }
+
+/* Role dropdown on the register form — same look as auth-input */
+.auth-select {
+  appearance: none;          /* removes default OS styling */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  cursor: pointer;
+  color: #1a1a1a;
 }
